@@ -14,6 +14,10 @@
                 <p class="text-slate-600">{{ $product->description }}</p>
             </div>
 
+            @error('variant_id')
+                <p class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</p>
+            @enderror
+
             @if ($product->variants->isEmpty())
                 <p class="rounded-lg border border-dashed border-slate-300 p-6 text-slate-500">
                     This product is not available in {{ $market->name }}.
@@ -26,6 +30,7 @@
                             <th scope="col" class="py-2 font-medium">Firmness</th>
                             <th scope="col" class="py-2 font-medium">Availability</th>
                             <th scope="col" class="py-2 text-right font-medium">Price</th>
+                            <th scope="col" class="py-2"><span class="sr-only">Add to cart</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -43,6 +48,17 @@
                                     @endif
                                 </td>
                                 <td class="py-3 text-right font-semibold">{{ $market->formatPrice($variant->priceIn($market->currency)) }}</td>
+                                <td class="py-3 pl-4 text-right">
+                                    @if ($variant->isInStock())
+                                        <form method="POST" action="{{ route('cart.items.store') }}">
+                                            @csrf
+                                            <input type="hidden" name="variant_id" value="{{ $variant->id }}">
+                                            <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">
+                                                Add<span class="sr-only"> {{ $variant->sizeLabel() }} to cart</span>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

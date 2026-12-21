@@ -18,7 +18,14 @@
                     Sleep<span class="text-indigo-600">Cart</span>
                 </a>
 
-                <x-market-switcher :current="$currentMarket" />
+                <div class="flex items-center gap-3">
+                    <x-market-switcher :current="$currentMarket" />
+
+                    <a href="{{ route('cart.show') }}" class="flex items-center gap-2 rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700">
+                        Cart
+                        <span class="rounded-full bg-white/20 px-2 text-xs" aria-label="{{ $cartQuantity }} items">{{ $cartQuantity }}</span>
+                    </a>
+                </div>
             </div>
         </header>
 
