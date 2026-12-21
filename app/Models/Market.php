@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A country storefront (/si, /de, ...) with its own language, currency and VAT rate.
+ * A country storefront (/si, /de, ...) with its own currency and VAT rate.
  */
-#[Fillable(['code', 'name', 'locale', 'currency', 'vat_rate', 'is_active'])]
+#[Fillable(['code', 'name', 'currency', 'vat_rate', 'is_active'])]
 class Market extends Model
 {
     /** @use HasFactory<MarketFactory> */

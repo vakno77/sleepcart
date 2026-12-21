@@ -74,12 +74,4 @@ class CatalogSeederTest extends TestCase
             'firmness' => $variant->firmness,
         ]);
     }
-
-    public function test_product_name_falls_back_when_locale_is_missing(): void
-    {
-        $product = Product::factory()->create(['name' => ['en' => 'Pillow', 'sl' => 'Vzglavnik']]);
-
-        $this->assertSame('Vzglavnik', $product->translate('name', 'sl'));
-        $this->assertSame('Pillow', $product->translate('name', 'fr'));
-    }
 }

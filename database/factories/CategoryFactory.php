@@ -22,7 +22,7 @@ class CategoryFactory extends Factory
 
         return [
             'slug' => Str::slug($name),
-            'name' => ['en' => Str::title($name)],
+            'name' => Str::title($name),
             'position' => 0,
         ];
     }

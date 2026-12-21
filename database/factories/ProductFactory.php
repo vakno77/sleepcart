@@ -24,8 +24,8 @@ class ProductFactory extends Factory
         return [
             'category_id' => Category::factory(),
             'slug' => Str::slug($name),
-            'name' => ['en' => Str::title($name)],
-            'description' => ['en' => fake()->paragraph()],
+            'name' => Str::title($name),
+            'description' => fake()->paragraph(),
             'is_active' => true,
         ];
     }

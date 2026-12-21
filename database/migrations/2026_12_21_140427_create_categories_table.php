@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->unique();
-            $table->json('name')->comment('Translations keyed by locale');
+            $table->string('name');
             $table->unsignedSmallInteger('position')->default(0);
             $table->timestamps();
         });

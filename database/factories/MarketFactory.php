@@ -20,7 +20,6 @@ class MarketFactory extends Factory
         return [
             'code' => fake()->unique()->lexify('??'),
             'name' => fake()->country(),
-            'locale' => 'en',
             'currency' => 'EUR',
             'vat_rate' => 2200,
             'is_active' => true,

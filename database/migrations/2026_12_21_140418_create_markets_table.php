@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('code', 2)->unique();
             $table->string('name');
-            $table->string('locale', 5);
             $table->char('currency', 3);
             $table->unsignedSmallInteger('vat_rate')->comment('Basis points: 2200 = 22 %');
             $table->boolean('is_active')->default(true);

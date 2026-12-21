@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->string('slug')->unique();
-            $table->json('name')->comment('Translations keyed by locale');
-            $table->json('description')->nullable()->comment('Translations keyed by locale');
+            $table->string('name');
+            $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
