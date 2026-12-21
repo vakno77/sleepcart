@@ -47,9 +47,27 @@ class ProductVariant extends Model
         return $this->prices->firstWhere('currency', $currency)?->amount;
     }
 
+    /**
+     * At or below this stock the shop shows "Only N left".
+     */
+    public const LOW_STOCK = 3;
+
     public function isInStock(): bool
     {
         return $this->is_active && $this->stock > 0;
+    }
+
+    public function isLowOnStock(): bool
+    {
+        return $this->isInStock() && $this->stock <= self::LOW_STOCK;
+    }
+
+    /**
+     * The size for display, e.g. "90x200" -> "90 × 200 cm".
+     */
+    public function sizeLabel(): string
+    {
+        return str_replace('x', ' × ', $this->size).' cm';
     }
 
     /**
@@ -62,6 +80,20 @@ class ProductVariant extends Model
     protected function active(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Only active variants that have a price in the currency.
+     *
+     * @param  Builder<ProductVariant>  $query
+     * @return Builder<ProductVariant>
+     */
+    #[Scope]
+    protected function pricedIn(Builder $query, string $currency): Builder
+    {
+        return $query
+            ->where('is_active', true)
+            ->whereHas('prices', fn (Builder $prices) => $prices->where('currency', $currency));
     }
 
     /**

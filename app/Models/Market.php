@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Number;
 
 /**
  * A country storefront (/si, /de, ...) with its own currency and VAT rate.
@@ -17,6 +18,22 @@ class Market extends Model
 {
     /** @use HasFactory<MarketFactory> */
     use HasFactory;
+
+    /**
+     * Format an amount in minor units (cents) in this market's currency, e.g. 44900 -> "€449.00".
+     */
+    public function formatPrice(int $amount): string
+    {
+        return Number::currency($amount / 100, in: $this->currency, locale: 'en');
+    }
+
+    /**
+     * The VAT rate as a percentage for display, e.g. 810 -> "8.1".
+     */
+    public function vatPercentage(): string
+    {
+        return Number::format($this->vat_rate / 100, maxPrecision: 1, locale: 'en');
+    }
 
     /**
      * Only markets that are open for customers.
