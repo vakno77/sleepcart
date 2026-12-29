@@ -26,10 +26,8 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Local-only: AI tooling and Docker setup (not part of the app)
+# Local-only: AI tooling (not part of the app)
 /.claude
 /AGENTS.md
 /CLAUDE.md
 /boost.json
-/docker
-/docker-compose.yml

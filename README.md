@@ -1,58 +1,61 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SleepCart
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A small online shop for mattresses, pillows and bedding, made with Laravel 13. It's a portfolio project: the products are made up and Stripe runs in test mode.
 
-## About Laravel
+![Catalog page](docs/screenshots/catalog.png)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Slovenia, Germany, Croatia (EUR) and Switzerland (CHF), each with its own VAT rate
+- cart without an account, coupon codes
+- card payment on Stripe's page
+- items are reserved for about 30 minutes while the customer pays
+- confirmation email sent from a queue
+- products drawn to scale on a 160 × 200 cm bed
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+![Product page](docs/screenshots/product.png)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+You need Docker.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/vakno77/sleepcart.git
+cd sleepcart
+cp .env.example .env
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+docker compose run --rm app php artisan migrate --seed
+docker compose up -d
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The first time takes a few minutes. The shop is at http://localhost:8080 and the emails it sends are at http://localhost:8025.
 
-## Contributing
+On Linux you may also need `chmod -R a+rwX storage bootstrap/cache`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+To try the payment, add a [Stripe sandbox](https://dashboard.stripe.com/test/apikeys) secret key to `.env` as `STRIPE_SECRET` and pay with card `4242 4242 4242 4242`, any future date and any CVC. There is also a coupon, `WELCOME10`.
 
-## Code of Conduct
+Webhooks are optional locally, because the order page also asks Stripe if the order was paid. To receive them, run this and put the `whsec_...` value it prints into `.env` as `STRIPE_WEBHOOK_SECRET`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+docker run --rm -it stripe/stripe-cli listen --api-key sk_test_... --forward-to http://host.docker.internal:8080/stripe/webhook
+```
 
-## Security Vulnerabilities
+Tests:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+docker compose exec app php artisan test
+```
 
-## License
+## How ordering works
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+When the customer continues to payment, the shop locks the stock rows, creates the order and lowers the stock in one transaction. Then it sends the customer to Stripe. The order is marked as paid by the webhook or when the customer comes back, whichever is first.
+
+If they cancel or don't pay in time, the Stripe page is closed first and then the stock is returned, so nobody can pay for something that is already back on sale.
+
+The code for this is in [Order.php](app/Models/Order.php), [StripeCheckout.php](app/StripeCheckout.php) and [StripeWebhookController.php](app/Http/Controllers/StripeWebhookController.php). [StockRaceTest](tests/Feature/StockRaceTest.php) runs four PHP processes that all try to buy the last item at the same time.
+
+## Notes
+
+- I used Stripe's hosted page instead of a card form in the shop, so there are no card details or payment scripts to look after.
+- There is no JavaScript in the shop, only normal forms. The downside is that every cart change reloads the page.
+- Prices are saved in cents, separately for EUR and CHF, so there is no currency conversion.
+- Stock is reserved at checkout and not in the cart, so an item can sell out while it's in someone's cart.
