@@ -47,6 +47,8 @@ docker compose exec app php artisan test
 
 ## How ordering works
 
+![Checkout page](docs/screenshots/checkout.png)
+
 When the customer continues to payment, the shop locks the stock rows, creates the order and lowers the stock in one transaction. Then it sends the customer to Stripe. The order is marked as paid by the webhook or when the customer comes back, whichever is first.
 
 If they cancel or don't pay in time, the Stripe page is closed first and then the stock is returned, so nobody can pay for something that is already back on sale.
