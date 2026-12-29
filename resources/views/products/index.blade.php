@@ -1,68 +1,78 @@
-<x-layout :title="$category?->name ?? 'All products'">
-    <div class="flex flex-col gap-6">
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <h1 class="text-3xl font-semibold tracking-tight">{{ $category?->name ?? 'All products' }}</h1>
+<x-layout :title="$category?->name ?? 'Everything for the bed'">
+    @if (! $category && $search === '')
+        <x-slot:hero>
+            <div class="bg-blanket">
+                <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-5 md:py-14">
+                    <div class="flex flex-col gap-4 md:col-span-2">
+                        <h1 class="text-4xl leading-none font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">Make the bed you want to sleep in</h1>
+                        <p class="max-w-sm text-lg">Mattresses, pillows, duvets and linen. Pick a layer of the bed to see what we have.</p>
+                    </div>
+                    <x-bed-map :categories="$categories" class="md:col-span-3" />
+                </div>
+            </div>
+        </x-slot:hero>
+    @endif
+
+    <x-fabric-patterns />
+
+    <div class="flex flex-col gap-10">
+        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <nav aria-label="Categories" class="flex flex-wrap gap-x-6 gap-y-2 text-lg">
+                @foreach ([null, ...$categories] as $item)
+                    @php($isSelected = $item?->is($category) ?? $category === null)
+                    <a
+                        href="{{ route('products.index', array_filter(['category' => $item?->slug, 'q' => $search])) }}"
+                        @class(['py-1', 'border-b-4 border-ticking font-semibold' => $isSelected, 'hover:underline' => ! $isSelected])
+                        @if ($isSelected) aria-current="page" @endif
+                    >{{ $item?->name ?? 'All' }}</a>
+                @endforeach
+            </nav>
 
             <form method="GET" action="{{ route('products.index') }}" role="search" class="flex gap-2">
                 @if ($category)
                     <input type="hidden" name="category" value="{{ $category->slug }}">
                 @endif
-                <label for="q" class="sr-only">Search products</label>
-                <input
-                    id="q"
-                    type="search"
-                    name="q"
-                    value="{{ $search }}"
-                    placeholder="Search products"
-                    maxlength="100"
-                    class="w-64 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-                >
-                <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-                    Search
-                </button>
+                <label for="q" class="sr-only">Search by name</label>
+                <input id="q" type="search" name="q" value="{{ $search }}" placeholder="Search by name" maxlength="100" class="field lg:w-56">
+                <button type="submit" class="button">Search</button>
             </form>
         </div>
 
-        <nav aria-label="Categories" class="flex flex-wrap gap-2">
-            @foreach ([null, ...$categories] as $item)
-                @php($isSelected = $item?->is($category) ?? $category === null)
-                <a
-                    href="{{ route('products.index', array_filter(['category' => $item?->slug, 'q' => $search])) }}"
-                    @class([
-                        'rounded-full border px-4 py-1.5 text-sm',
-                        'border-indigo-600 bg-indigo-600 text-white' => $isSelected,
-                        'border-slate-300 bg-white hover:border-slate-400' => ! $isSelected,
-                    ])
-                    @if ($isSelected) aria-current="page" @endif
-                >
-                    {{ $item?->name ?? 'All' }}
-                </a>
-            @endforeach
-        </nav>
+        @if ($search !== '')
+            <h1 class="text-3xl font-bold tracking-tight">Results for “{{ $search }}”</h1>
+        @elseif ($category)
+            <h1 class="text-4xl font-bold tracking-tight">{{ $category->name }}</h1>
+        @endif
 
         @if ($products->isEmpty())
-            <p class="rounded-lg border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                No products found{{ $search !== '' ? ' for “'.$search.'”' : '' }}.
+            <p class="text-lg">
+                No products found.
+                <a href="{{ route('products.index') }}" class="link">See everything</a>
             </p>
         @else
-            <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($products as $product)
-                    <li>
-                        <a href="{{ route('products.show', ['product' => $product]) }}" class="group flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white hover:shadow-md">
-                            <x-product-image class="aspect-4/3" />
+            <p>Every product is drawn to scale on the same 160&nbsp;×&nbsp;200&nbsp;cm bed.</p>
 
-                            <div class="flex grow flex-col gap-1 p-4">
-                                <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">{{ $product->category->name }}</p>
-                                <h2 class="font-semibold group-hover:text-indigo-600">{{ $product->name }}</h2>
-                                <p class="mt-auto pt-2">
-                                    <span class="text-sm text-slate-500">from</span>
-                                    <span class="font-semibold">{{ $market->formatPrice($product->lowestPriceIn($market->currency)) }}</span>
-                                </p>
-                            </div>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+            @foreach ($products->groupBy('category_id') as $group)
+                <section class="flex flex-col gap-5">
+                    @if (! $category || $search !== '')
+                        <h2 class="text-3xl font-bold tracking-tight">{{ $group->first()->category->name }}</h2>
+                    @endif
+
+                    <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3">
+                        @foreach ($group as $product)
+                            <li>
+                                <a href="{{ route('products.show', ['product' => $product]) }}" class="group flex flex-col gap-3">
+                                    <x-product-drawing :product="$product" aria-hidden="true" />
+                                    <span>
+                                        <span class="block text-lg leading-snug font-semibold group-hover:underline">{{ $product->name }}</span>
+                                        <span>from {{ $market->formatPrice($product->lowestPriceIn($market->currency)) }}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endforeach
 
             {{ $products->links() }}
         @endif

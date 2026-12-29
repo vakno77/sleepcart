@@ -68,6 +68,55 @@ class CatalogPagesTest extends TestCase
             ->assertDontSee('Latex Mattress');
     }
 
+    public function test_the_listing_groups_products_by_category_in_shop_order(): void
+    {
+        $market = Market::factory()->create(['code' => 'si']);
+        $mattresses = Category::factory()->create(['name' => 'Mattresses', 'position' => 1]);
+        $pillows = Category::factory()->create(['name' => 'Pillows', 'position' => 2]);
+        $this->variantPricedAt(Product::factory()->for($pillows)->create(['name' => 'A Down Pillow']), ['EUR' => 8990]);
+        $this->variantPricedAt(Product::factory()->for($mattresses)->create(['name' => 'Z Latex Mattress']), ['EUR' => 52900]);
+        $this->variantPricedAt(Product::factory()->for($pillows)->create(['name' => 'B Gel Pillow']), ['EUR' => 4990]);
+
+        $this->get(route('products.index', ['market' => $market->code]))
+            ->assertOk()
+            ->assertSeeInOrder(['Z Latex Mattress', 'A Down Pillow', 'B Gel Pillow']);
+    }
+
+    public function test_pillows_are_drawn_with_the_long_side_across_the_bed(): void
+    {
+        $market = Market::factory()->create(['code' => 'si']);
+        $pillows = Category::factory()->create(['slug' => 'pillows']);
+        $product = Product::factory()->for($pillows)->create();
+        $this->variantPricedAt($product, ['EUR' => 5990], ['size' => '40x60']);
+        $this->variantPricedAt($product, ['EUR' => 6990], ['size' => '50x70']);
+
+        $this->get(route('products.show', ['market' => $market->code, 'product' => $product]))
+            ->assertOk()
+            ->assertSee('70 by 50 cm, seen from above');
+    }
+
+    public function test_a_product_that_fits_the_bed_is_drawn_in_the_bed_size(): void
+    {
+        $market = Market::factory()->create(['code' => 'si']);
+        $product = Product::factory()->create();
+        $this->variantPricedAt($product, ['EUR' => 44900], ['size' => '160x200']);
+        $this->variantPricedAt($product, ['EUR' => 54900], ['size' => '180x200']);
+
+        $this->get(route('products.show', ['market' => $market->code, 'product' => $product]))
+            ->assertOk()
+            ->assertSee('160 by 200 cm, seen from above');
+    }
+
+    public function test_an_empty_category_still_shows_its_name_as_the_heading(): void
+    {
+        $market = Market::factory()->create(['code' => 'si']);
+        Category::factory()->create(['slug' => 'duvets', 'name' => 'Duvets']);
+
+        $this->get(route('products.index', ['market' => $market->code, 'category' => 'duvets']))
+            ->assertOk()
+            ->assertSeeInOrder(['<h1', 'Duvets', '</h1>', 'No products found.'], false);
+    }
+
     public function test_the_listing_can_be_searched_by_name(): void
     {
         $market = Market::factory()->create(['code' => 'si']);
@@ -128,7 +177,8 @@ class CatalogPagesTest extends TestCase
 
         $this->get(route('products.show', ['market' => $market->code, 'product' => 'euro-pillow']))
             ->assertOk()
-            ->assertSee('This product is not available in Switzerland.');
+            ->assertSee('This product is not available in Switzerland.')
+            ->assertDontSee('seen from above');
     }
 
     public function test_an_inactive_product_page_is_not_found(): void

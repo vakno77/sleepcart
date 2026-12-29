@@ -1,14 +1,14 @@
 <x-layout title="Checkout">
     <div class="flex flex-col gap-6">
-        <h1 class="text-3xl font-semibold tracking-tight">Checkout</h1>
+        <h1 class="text-4xl font-bold tracking-tight">Checkout</h1>
 
-        <form method="POST" action="{{ route('checkout.store') }}" class="grid gap-8 lg:grid-cols-3">
+        <form method="POST" action="{{ route('checkout.store') }}" class="grid items-start gap-10 lg:grid-cols-3">
             @csrf
             {{-- The total the customer agrees to: the order is refused if prices or the coupon changed meanwhile. --}}
             <input type="hidden" name="total" value="{{ $summary['total'] }}">
 
-            <fieldset class="flex flex-col gap-4 lg:col-span-2">
-                <legend class="mb-4 text-lg font-semibold">Delivery address in {{ $market->name }}</legend>
+            <fieldset class="flex max-w-xl flex-col gap-5 lg:col-span-2">
+                <legend class="mb-5 text-xl font-bold">Delivery address in {{ $market->name }}</legend>
 
                 @foreach ([
                     'email' => ['Email', 'email', 'email', 255],
@@ -18,7 +18,7 @@
                     'city' => ['City', 'text', 'address-level2', 255],
                 ] as $field => [$label, $type, $autocomplete, $maxLength])
                     <div class="flex flex-col gap-1">
-                        <label for="{{ $field }}" class="text-sm font-medium">{{ $label }}</label>
+                        <label for="{{ $field }}" class="font-semibold">{{ $label }}</label>
                         <input
                             id="{{ $field }}"
                             type="{{ $type }}"
@@ -28,48 +28,48 @@
                             maxlength="{{ $maxLength }}"
                             required
                             @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
-                            class="rounded-md border border-slate-300 bg-white px-3 py-2 aria-invalid:border-red-500"
+                            class="field"
                         >
                         @error($field)
-                            <p id="{{ $field }}-error" class="text-sm text-red-600">{{ $message }}</p>
+                            <p id="{{ $field }}-error" class="font-semibold text-alert">{{ $message }}</p>
                         @enderror
                     </div>
                 @endforeach
             </fieldset>
 
-            <aside class="flex h-fit flex-col gap-4 rounded-lg border border-slate-200 bg-white p-6">
-                <h2 class="text-lg font-semibold">Your order</h2>
+            <aside class="flex flex-col gap-5 bg-sheet p-6">
+                <h2 class="text-xl font-bold">Your order</h2>
 
-                <ul class="flex flex-col gap-3 text-sm">
+                <ul class="flex flex-col gap-3">
                     @foreach ($summary['lines'] as $line)
                         <li class="flex justify-between gap-4">
-                            <span>{{ $line['quantity'] }} × {{ $line['item']->variant->product->name }}, {{ $line['item']->variant->sizeLabel() }}</span>
+                            <span>{{ $line['quantity'] }} × {{ $line['item']->variant->product->name }}, {{ $line['item']->variant->sizeLabel() }}@if ($line['item']->variant->firmness), {{ Str::lower($line['item']->variant->firmness->name) }}@endif</span>
                             <span>{{ $market->formatPrice($line['line_total']) }}</span>
                         </li>
                     @endforeach
                     @if ($summary['coupon_applies'])
-                        <li class="flex justify-between gap-4 text-emerald-700">
+                        <li class="flex justify-between gap-4">
                             <span>Coupon {{ $summary['coupon']->code }}</span>
                             <span>−{{ $market->formatPrice($summary['discount']) }}</span>
                         </li>
                     @endif
                 </ul>
 
-                <dl class="flex flex-col gap-2 border-t border-slate-200 pt-4 text-sm">
-                    <div class="flex justify-between text-base font-semibold">
+                <dl class="flex flex-col gap-2 border-t-2 border-ink pt-4">
+                    <div class="flex justify-between text-xl font-bold">
                         <dt>Total</dt>
                         <dd>{{ $market->formatPrice($summary['total']) }}</dd>
                     </div>
-                    <div class="flex justify-between text-slate-500">
+                    <div class="flex justify-between">
                         <dt>Includes {{ $market->vatPercentage() }}% VAT</dt>
                         <dd>{{ $market->formatPrice($summary['vat']) }}</dd>
                     </div>
                 </dl>
 
-                <button type="submit" class="rounded-md bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-700">
+                <button type="submit" class="button text-lg">
                     Continue to payment
                 </button>
-                <p class="text-sm text-slate-500">You pay by card on Stripe's secure page. We hold your items for 30 minutes.</p>
+                <p>You pay by card on Stripe's secure page. We hold your items for 30 minutes.</p>
             </aside>
         </form>
     </div>

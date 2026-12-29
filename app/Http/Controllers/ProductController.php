@@ -25,6 +25,7 @@ class ProductController extends Controller
             ->with('category')
             ->when($category, fn ($query) => $query->whereBelongsTo($category))
             ->when($search !== '', fn ($query) => $query->whereLike('name', '%'.addcslashes($search, '%_\\').'%'))
+            ->orderBy(Category::select('position')->whereColumn('categories.id', 'products.category_id'))
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();

@@ -4,6 +4,37 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+    /* Named after the bed: ticking is the striped cotton mattresses are covered in. */
+    --color-ink: #1b2340;
+    --color-ticking: #274690;
+    --color-sheet: #dfe8f3;
+    --color-blanket: #f6cd55;
+    --color-alert: #b3261e;
+}
+
+@layer base {
+    :focus-visible {
+        outline: 3px solid var(--color-ticking);
+        outline-offset: 3px;
+    }
+}
+
+@layer components {
+    .button {
+        @apply inline-block cursor-pointer rounded-md bg-ticking px-5 py-3 text-center font-semibold text-white hover:bg-ink;
+    }
+
+    .link {
+        @apply cursor-pointer underline decoration-1 underline-offset-4 hover:decoration-2;
+    }
+
+    .field {
+        @apply w-full rounded-md border border-ink/50 bg-white px-3 py-2.5 aria-invalid:border-2 aria-invalid:border-alert;
+    }
+
+    .notice {
+        @apply border-l-4 border-ticking bg-sheet px-4 py-3;
+    }
 }
