@@ -6,6 +6,17 @@
             <p class="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{{ session('status') }}</p>
         @endif
 
+        @error('cart')
+            <p class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ $message }}</p>
+        @enderror
+
+        @foreach ($pendingOrders as $pendingOrder)
+            <p class="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                Order {{ $pendingOrder->reference() }} is waiting for payment.
+                <a href="{{ route('orders.show', ['order' => $pendingOrder]) }}" class="font-medium underline">Pay or cancel it</a>
+            </p>
+        @endforeach
+
         @if (! $summary || (empty($summary['lines']) && empty($summary['unavailable'])))
             <div class="rounded-lg border border-dashed border-slate-300 p-10 text-center text-slate-500">
                 <p>Your cart is empty.</p>
@@ -108,9 +119,13 @@
                         </form>
                     @endif
 
-                    <button type="button" disabled class="rounded-md bg-slate-300 px-4 py-3 font-medium text-white" title="Checkout is coming next">
-                        Checkout (coming soon)
-                    </button>
+                    @if ($summary['lines'] && $summary['total'] < \App\Models\Order::MINIMUM_TOTAL)
+                        <p class="text-sm text-amber-700">Orders must be at least {{ $market->formatPrice(\App\Models\Order::MINIMUM_TOTAL) }}. Add another item to check out.</p>
+                    @elseif ($summary['lines'])
+                        <a href="{{ route('checkout.show') }}" class="rounded-md bg-indigo-600 px-4 py-3 text-center font-medium text-white hover:bg-indigo-700">
+                            Go to checkout
+                        </a>
+                    @endif
                 </aside>
             </div>
         @endif

@@ -17,8 +17,8 @@ class CatalogPagesTest extends TestCase
     {
         $market = Market::factory()->create(['code' => 'si']);
         $product = Product::factory()->create(['name' => 'Cloud Mattress']);
-        $this->variantPricedAt($product, ['EUR' => 64900]);
-        $this->variantPricedAt($product, ['EUR' => 44900]);
+        $this->variantPricedAt($product, ['EUR' => 64900], ['size' => '140x200']);
+        $this->variantPricedAt($product, ['EUR' => 44900], ['size' => '90x200']);
 
         $this->get(route('products.index', ['market' => $market->code]))
             ->assertOk()

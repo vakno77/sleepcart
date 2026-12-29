@@ -8,6 +8,8 @@ use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Stripe\HttpClient\CurlClient;
+use Stripe\StripeClient;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,7 +18,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(StripeClient::class, function (): StripeClient {
+            // Stripe's default is to wait up to 80 seconds; a customer should not.
+            CurlClient::instance()->setTimeout(15);
+            CurlClient::instance()->setConnectTimeout(5);
+
+            return new StripeClient([
+                'api_key' => config('services.stripe.secret') ?: null,
+                'max_network_retries' => 2,
+            ]);
+        });
     }
 
     /**

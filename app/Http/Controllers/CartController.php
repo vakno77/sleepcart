@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\Market;
+use App\Models\Order;
 use Illuminate\View\View;
 
 class CartController extends Controller
@@ -16,6 +17,7 @@ class CartController extends Controller
         return view('cart.show', [
             'market' => $market,
             'summary' => Cart::current()?->summary($market),
+            'pendingOrders' => Order::pending()->whereKey(session(Order::SESSION_KEY, []))->get(),
         ]);
     }
 }
